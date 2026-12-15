@@ -87,6 +87,44 @@ any emulators you started running. Set `ANDROID_CLI` to use an `android`
 executable that isn't on `PATH`. Runs under bash (including macOS's built-in
 Bash 3.2).
 
+### `enable_animations` / `disable_animations`
+
+Sets the device's window, transition, and animator duration scales to 1 (on)
+or 0 (off). Turning animations off is useful before running UI tests. Works on
+the single connected device; with several connected, set `ANDROID_SERIAL` to
+pick one.
+
+```bash
+disable_animations
+ANDROID_SERIAL=emulator-5554 enable_animations
+```
+
+### `enable_touches` / `disable_touches`
+
+Shows or hides a dot wherever you touch the screen, which makes taps visible in
+screen recordings. Like the animation commands, set `ANDROID_SERIAL` when more
+than one device is connected.
+
+### General aliases
+
+| Alias | Runs |
+|---|---|
+| `gs` | `git status` |
+| `edit_profile` | `code ~/.zshrc` (opens it in VS Code) |
+| `source_profile` | `source ~/.zshrc` (reloads it in the current shell) |
+
+## Tab completion
+
+All commands complete by name. `screen_record` and `snap_screen` also complete
+their arguments:
+
+- the device serial argument lists the devices `adb` reports as ready
+  (plus `--all` for `snap_screen`)
+- the `screen_record` duration suggests 10, 30, 60, 120, or 180 seconds
+
+The `.zshrc` starts zsh's completion system (`compinit`) itself if nothing such
+as oh-my-zsh has already done so.
+
 ## Layout
 
 ```
@@ -95,6 +133,7 @@ scripts/
   screen_record.sh         zsh
   snap_screen.sh           zsh
   launch-android.sh        bash
+  animations.sh            bash
 ```
 
 `screen_record.sh` and `snap_screen.sh` use zsh syntax and run under zsh
