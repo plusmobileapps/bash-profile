@@ -31,3 +31,50 @@ alias disable_touches='adb shell settings put system show_touches 0'
 alias gs='git status'
 alias edit_profile='code ~/.zshrc'
 alias source_profile='source ~/.zshrc'
+
+# --- Tab completion ---------------------------------------------------------
+# Start zsh's completion system if nothing (such as oh-my-zsh) has yet.
+if (( ! $+functions[compdef] )); then
+  autoload -Uz compinit && compinit
+fi
+
+# Complete the serials of devices adb reports as ready; pass --all to offer it too.
+_bash_profile_adb_serials() {
+  local -a entries
+  local line serial state details
+  if [[ "$1" == --all ]]; then
+    entries+=('--all:every connected device')
+  fi
+  if (( $+commands[adb] )); then
+    for line in ${(f)"$(adb devices -l 2>/dev/null)"}; do
+      read -r serial state details <<< "$line"
+      [[ "$state" == device ]] || continue
+      # Escape colons (e.g. 192.168.1.5:5555) so _describe keeps the full serial.
+      entries+=("${serial//:/\\:}:$details")
+    done
+  fi
+  (( ${#entries} )) || { _message 'no ready devices'; return 1; }
+  _describe -t devices 'device' entries
+}
+
+# screen_record [name[.mp4]] [device-serial] [seconds: 1-180]
+_bash_profile_screen_record() {
+  local -a seconds=(10 30 60 120 '180:the maximum and default')
+  case $CURRENT in
+    2) _message 'file name (.mp4 is added)' ;;
+    3) _bash_profile_adb_serials ;;
+    4) _describe -t seconds 'seconds (any of 1-180)' seconds ;;
+  esac
+}
+
+# snap_screen [name[.png]] [device-serial|--all]
+_bash_profile_snap_screen() {
+  case $CURRENT in
+    2) _message 'file name (.png is added)' ;;
+    3) _bash_profile_adb_serials --all ;;
+  esac
+}
+
+# Register for the alias names and for the script names the aliases expand to.
+compdef _bash_profile_screen_record screen_record screen_record.sh
+compdef _bash_profile_snap_screen snap_screen snap_screen.sh

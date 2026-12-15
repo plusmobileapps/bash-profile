@@ -113,6 +113,18 @@ than one device is connected.
 | `edit_profile` | `code ~/.zshrc` (opens it in VS Code) |
 | `source_profile` | `source ~/.zshrc` (reloads it in the current shell) |
 
+## Tab completion
+
+All commands complete by name. `screen_record` and `snap_screen` also complete
+their arguments:
+
+- the device serial argument lists the devices `adb` reports as ready
+  (plus `--all` for `snap_screen`)
+- the `screen_record` duration suggests 10, 30, 60, 120, or 180 seconds
+
+The `.zshrc` starts zsh's completion system (`compinit`) itself if nothing such
+as oh-my-zsh has already done so.
+
 ## Layout
 
 ```
