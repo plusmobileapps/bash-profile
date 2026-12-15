@@ -87,10 +87,71 @@ any emulators you started running. Set `ANDROID_CLI` to use an `android`
 executable that isn't on `PATH`. Runs under bash (including macOS's built-in
 Bash 3.2).
 
+## Secrets with Bitwarden
+
+Don't `export` API keys and passwords in `~/.zshrc`. Every program started
+from the shell inherits them, including AI coding agents, and a stray `env`
+or log prints them. Keep them in Bitwarden instead, and pass them to one
+command at a time with `bw_run`.
+
+### One-time setup
+
+```bash
+brew install bitwarden-cli
+bw login            # once per machine; for EU or self-hosted, run `bw config server <url>` first
+```
+
+Put each secret in your vault. A Login item's password field works for a
+single value, a Secure Note's notes field for multi-line values such as a
+`.p8` key, and custom fields for extra values on the same item.
+
+### Commands
+
+| Command | What it does |
+| --- | --- |
+| `bw_unlock` | Unlocks the vault for this terminal and syncs it |
+| `bw_lock` | Locks the vault and forgets the session |
+| `bw_secret <item>[#field]` | Prints one secret (needs `bw_unlock` first) |
+| `bw_run [-p profile]... [VAR=item[#field]]... -- cmd` | Runs `cmd` with the secrets set in its environment only, unlocking first if needed |
+| `bw_profiles` | Lists your profiles |
+
+`<item>` is an item name or ID; use the ID if two items share a name.
+`<field>` is `password` (default), `username`, `notes`, `totp`, `uri`, or the
+name of a custom field.
+
+```bash
+bw_run SENTRY_AUTH_TOKEN=sentry -- sentry-cli releases list
+bw_run -p fastlane -- bundle exec fastlane beta
+```
+
+### Profiles
+
+A profile is a file in `~/.config/bw-env/` (or `$BW_ENV_DIR`) that maps
+variables to vault items. It holds item names, not secrets, so it's safe to
+keep in a dotfiles repo. Example `~/.config/bw-env/fastlane`:
+
+```
+# fastlane release secrets
+MATCH_PASSWORD=fastlane match
+APP_STORE_CONNECT_API_KEY_KEY_ID=App Store Connect API#Key ID
+APP_STORE_CONNECT_API_KEY_ISSUER_ID=App Store Connect API#Issuer ID
+APP_STORE_CONNECT_API_KEY_KEY=App Store Connect API#notes
+```
+
+### How this protects against AI agents
+
+The session key from `bw_unlock` is stored in a shell variable that isn't
+exported. Programs you start from the terminal, Claude Code included, can't
+see it, so they can't read your vault. `bw_run` exports secrets only inside
+a subshell for the one command you give it. Don't run `bw_run ... -- claude`:
+that hands the secrets to the agent.
+
 ## Layout
 
 ```
 .zshrc                     aliases for the scripts below
+zsh/
+  bitwarden.zsh            Bitwarden secret helpers (sourced by .zshrc)
 scripts/
   screen_record.sh         zsh
   snap_screen.sh           zsh

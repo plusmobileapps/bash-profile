@@ -17,3 +17,7 @@ alias snap_screen="$BASH_PROFILE_SCRIPTS/snap_screen.sh"
 
 # Pick an Android emulator and launch mode interactively: launch_android
 alias launch_android="$BASH_PROFILE_SCRIPTS/launch-android.sh"
+
+# --- Secrets ----------------------------------------------------------------
+# Bitwarden-backed secrets: bw_unlock, bw_lock, bw_secret, bw_run, bw_profiles.
+source "$BASH_PROFILE_DIR/zsh/bitwarden.zsh"
