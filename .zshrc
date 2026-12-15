@@ -17,3 +17,17 @@ alias snap_screen="$BASH_PROFILE_SCRIPTS/snap_screen.sh"
 
 # Pick an Android emulator and launch mode interactively: launch_android
 alias launch_android="$BASH_PROFILE_SCRIPTS/launch-android.sh"
+
+# Turn Android system animations on or off on the connected device
+alias enable_animations="$BASH_PROFILE_SCRIPTS/animations.sh enable"
+alias disable_animations="$BASH_PROFILE_SCRIPTS/animations.sh disable"
+
+# Show or hide touch indicators on the connected device
+alias enable_touches='adb shell settings put system show_touches 1'
+alias disable_touches='adb shell settings put system show_touches 0'
+
+# --- General ----------------------------------------------------------------
+
+alias gs='git status'
+alias edit_profile='code ~/.zshrc'
+alias source_profile='source ~/.zshrc'
